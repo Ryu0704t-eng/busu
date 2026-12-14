@@ -50,17 +50,19 @@ button.sel{outline:5px solid #fff}
 #word{height:46px;border-radius:12px;border:0;padding:0 12px;font:700 16px system-ui;width:220px;user-select:text;-webkit-user-select:text;touch-action:auto}
 #msg{min-height:1.5em;font-weight:bold}
 #camBtn{position:fixed;top:8px;right:8px;min-width:0;height:36px;font-size:12px;border-radius:10px;background:#fffc;z-index:3}
+#cpu .row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:560px;margin:0 auto}#cpu .row button{min-width:0;width:100%;padding:6px 2px}#cpu .row button small{font-size:10px;white-space:nowrap}
 details{max-width:540px;font-size:13px;line-height:1.8;text-align:left}summary{cursor:pointer;text-align:center}
 #stick{position:fixed;left:16px;bottom:max(16px,env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:#fff3;border:3px solid #fff8;touch-action:none;z-index:2}
 #knob{position:absolute;left:36px;top:36px;width:50px;height:50px;border-radius:50%;background:#fffd;pointer-events:none}
-#act.bb{max-width:min(60vw,430px);gap:7px}#act.bb button{min-width:96px;height:62px;font-size:15px}#act.bb button.boost{background:#ff6a1f;color:#fff}
+#act.bb{max-width:min(60vw,430px);gap:7px}#act.bb button{min-width:96px;height:62px;font-size:15px}#act.bb button.boost{background:#ff6a1f;color:#fff;height:52px;min-width:84px;font-size:13px}#act.bb button.big{width:112px;height:92px;font-size:19px}
+#map{position:fixed;left:auto;right:8px;top:52px;width:78px;height:140px;border-radius:8px;z-index:2;pointer-events:none}
 #gauge{position:fixed;top:54px;left:50%;transform:translateX(-50%);width:180px;height:10px;background:#000a;border-radius:6px;overflow:hidden}#gauge i{display:block;height:100%;background:linear-gradient(90deg,#ffd22e,#ff5a1f)}
 #gauge:not([hidden])~#hint{top:70px}
-@media(max-width:520px){#act.bb{max-width:calc(100vw - 160px)}#act.bb button{min-width:0;width:calc((100vw - 176px)/2);height:48px;font-size:11px;padding:0 2px;white-space:nowrap}#act.bb button small{display:none}#act.bb button{width:calc((100vw - 176px)/3)}}
+@media(max-width:520px){#act.bb{max-width:calc(100vw - 160px)}#act.bb button{min-width:0;width:calc((100vw - 176px)/2);height:48px;font-size:11px;padding:0 2px;white-space:nowrap}#act.bb button small{display:none}#act.bb button{width:calc((100vw - 176px)/3)}#act.bb button.big{width:calc((100vw - 170px)/2);height:70px;font-size:15px}#map{width:58px;height:104px;top:94px}#hint{right:74px}}
 </style>
 </head>
 <body>
-<div id="score"></div><div id="gauge" hidden><i></i></div><div id="hint"></div><div id="big" aria-live="polite"></div>
+<div id="score"></div><canvas id="map" width="156" height="280" hidden></canvas><div id="gauge" hidden><i></i></div><div id="hint"></div><div id="big" aria-live="polite"></div>
 <div class="pad" id="move"><button data-m="-1" aria-label="左へ">◀</button><button data-m="1" aria-label="右へ">▶</button></div>
 <div class="pad" id="act"></div>
 <div id="stick" hidden aria-label="移動スティック"><div id="knob"></div></div>
@@ -70,7 +72,7 @@ details{max-width:540px;font-size:13px;line-height:1.8;text-align:left}summary{c
 <button id="camBtn">視点</button>
 <div id="menu" hidden><h1>ぶっとばバレー！</h1><div id="msg" aria-live="polite"></div>
 <button id="again" hidden>もう一度</button>
-<div id="cpu"><p>CPUと対戦（レベルを選ぶ）</p><div class="row"><button data-level="0">Lv1<small>ひよこ高校</small></button><button data-level="1">Lv2<small>川辺中央</small></button><button data-level="2">Lv3<small>鉄壁工業</small></button><button data-level="3">Lv4<small>雷鳴学園</small></button><button data-level="4">Lv5<small>ぶっとば王者</small></button></div></div>
+<div id="cpu"><p>CPUと対戦（レベルを選ぶ）</p><div class="row"><button data-level="0">Lv1<small>ひよこ高校</small></button><button data-level="1">Lv2<small>川辺中央</small></button><button data-level="2">Lv3<small>鉄壁工業</small></button><button data-level="3">Lv4<small>雷鳴学園</small></button><button data-level="4">Lv5<small>ぶっとば王者</small></button><button data-level="5">Lv6<small>蒼天大付属</small></button><button data-level="6">Lv7<small>黒鋼実業</small></button><button data-level="7">Lv8<small>紅蓮館</small></button><button data-level="8">Lv9<small>日本代表</small></button><button data-level="9">Lv10<small>世界王者</small></button></div></div>
 <div id="online"><p>友だちとオンライン対戦</p><div class="row"><input id="word" maxlength="20" placeholder="合言葉" aria-label="合言葉"><button id="host">部屋を作る</button><button id="join">部屋に入る</button></div></div>
 <details><summary>遊び方</summary><p><b>サーブ</b>：種類を選び、赤い輪が縮む瞬間に打つ<br><b>レシーブ</b>：輪が黄色になったら押す（体勢は自動）<br><b>トス</b>：パス中に打たせたい場所を押す。ツーアタックは直前に<br><b>攻撃</b>：足元の輪が縮んだら<b>ジャンプ</b>→一番高い所で<b>強打</b><br><b>コース</b>：サイドから打つ時、近いライン側の◀▶でストレート、逆でクロス<br><b>ブロック</b>：◀▶で壁を合わせ、打たれる直前に跳ぶ<br><b>ブロックアウト</b>：相手のブロックが落ちる瞬間に打つ<br>PC：◀▶は矢印、ボタンはZ X C V B（トスは矢印4方向）</p></details>
 <button id="toSelect">ゲームを選ぶ</button></div>
@@ -240,7 +242,12 @@ const LEVELS=[
  {name:'川辺中央',color:'#20a0b8',react:.45,err:.16,fooled:.45,smart:.4,recv:.67,two:.06,mega:.07},
  {name:'鉄壁工業',color:'#2f7de0',react:.36,err:.12,fooled:.34,smart:.55,recv:.76,two:.09,mega:.12},
  {name:'雷鳴学園',color:'#d8385a',react:.28,err:.085,fooled:.25,smart:.72,recv:.84,two:.12,mega:.18},
- {name:'ぶっとば王者',color:'#8b4ae0',react:.21,err:.055,fooled:.17,smart:.88,recv:.91,two:.15,mega:.26}];
+ {name:'ぶっとば王者',color:'#8b4ae0',react:.21,err:.055,fooled:.17,smart:.88,recv:.91,two:.15,mega:.26},
+ {name:'蒼天大付属',color:'#1fb6ff',react:.17,err:.042,fooled:.11,smart:.93,recv:.95,two:.16,mega:.31,fast:.94,dig:.04,three:.1},
+ {name:'黒鋼実業',color:'#4a5568',react:.14,err:.032,fooled:.07,smart:.96,recv:.98,two:.17,mega:.37,fast:.89,dig:.09,three:.2},
+ {name:'紅蓮館',color:'#e0262c',react:.11,err:.023,fooled:.04,smart:.98,recv:1,two:.18,mega:.44,fast:.85,dig:.15,three:.28},
+ {name:'日本代表',color:'#c8102e',react:.08,err:.015,fooled:.02,smart:1,recv:1.03,two:.19,mega:.52,fast:.8,dig:.22,three:.36},
+ {name:'世界王者',color:'#111319',react:.05,err:.007,fooled:0,smart:1,recv:1.06,two:.2,mega:.62,fast:.75,dig:.3,three:.45}];
 let level=0,ctl=['me','cpu'],me=0,score=[0,0],S={name:'idle'},clock=0,timers=[],loose=null;
 const lastVel=new T.Vector3();
 const L=()=>LEVELS[level];
@@ -314,6 +321,7 @@ function hitServe(){
 /* ---- レシーブ（体勢は球に合わせて自動） ---- */
 function incoming(t,spot,dur,h,o={}){
   if(dur>.75){dur=.75+(dur-.75)*.45;h*=.75} // 山なりの球も速めに
+  if(human(t)&&!human(1-t))dur*=L().fast||1;   // 上位の相手ほど球が速い
   S={name:'incoming',team:t,press:null,dive:null,dur,t:0,spot,hard:!!o.hard,mega:!!o.mega,two:!!o.two,bonus:o.bonus||0};
   const cur=S,d=side(t),c=up(t).filter(p=>p.i!==5||up(t).length<2);
   const r=near2(c,spot.x,spot.z),dist=r?Math.hypot(r.x-spot.x,r.z-spot.z):99;
@@ -333,7 +341,7 @@ function incoming(t,spot,dur,h,o={}){
       select(t,0);if(S.reach)S.press=S.t;else dive(spot)}}],(o.note?o.note+' ':'')+(S.two?(S.reach?'届く瞬間にレシーブ！':'遠い！ 早めに飛びつけ！'):S.reach?'輪が黄色になったらレシーブ！':'遠い！ 黄色で飛びつけ！'));
   }else{
     setUI(t,[],'');
-    const ok=Math.random()<(S.mega?L().recv*.35:L().recv*(S.hard?.68:1.1))-S.bonus;
+    const ok=Math.random()<(S.mega?L().recv*.35:L().recv*(S.hard?.68:1.1))+(L().dig||0)-S.bonus;
     if(ok&&r)later(Math.max(0,dur-(S.reach?.1:.34)),()=>{if(S.reach)S.press=S.t;else dive(spot)});
   }
 }
@@ -427,7 +435,8 @@ function toss(t,li){
     const R=L(),m=near2(front.filter(p=>p.down<=0),side(o),0),sd=near2(front.filter(p=>p!==m&&p.down<=0),side(o),z);
     const fooled=li!==1&&Math.random()<R.fooled;
     // 速攻は1枚、サイドは2枚、バックはたまに3枚
-    const set=(li===1?[m]:fooled?[sd]:S.three?[m,sd,front.find(p=>p!==m&&p!==sd)]:[m,sd]).filter(Boolean);
+    const three=S.three||li!==1&&Math.random()<(R.three||0);S.three=three;
+    const set=(li===1?[m]:fooled?[sd]:three?[m,sd,front.find(p=>p!==m&&p!==sd)]:[m,sd]).filter(Boolean);
     formation(o,set);
     if(fooled&&m)jumpP(m,.75,'block');
     const sg=Math.sign((sd?sd.z:1)-z)||1;
@@ -719,11 +728,14 @@ $('camBtn').onclick=()=>{wide=!wide;$('camBtn').blur()};
 const probe=new T.PerspectiveCamera(),fitCache={};
 function fit(m){
   const key=m+':'+cam.fov+':'+cam.aspect.toFixed(3);if(fitCache[key])return fitCache[key];
-  const lk=new T.Vector3(-1.2*m,0,0),dir=new T.Vector3(-m,.9,0).normalize();probe.fov=cam.fov;probe.aspect=cam.aspect;probe.updateProjectionMatrix();
-  const pts=[];for(const x of [-11,11])for(const z of [-4.8,4.8]){pts.push([x,0,z]);pts.push([x*.85,3.4,z])}
-  let d=12;for(;d<60;d+=.25){probe.position.copy(lk).addScaledVector(dir,d);probe.lookAt(lk);probe.updateMatrixWorld();
-    if(pts.every(q=>{const v=new T.Vector3(...q).project(probe);return Math.abs(v.x)<.96&&v.y<.74&&v.y>-.8}))break}
-  return fitCache[key]={pos:lk.clone().addScaledVector(dir,d),lk};
+  const dir=new T.Vector3(-m,.68,0).normalize();probe.fov=cam.fov;probe.aspect=cam.aspect;probe.updateProjectionMatrix();
+  // 自分側の一番後ろの線と、相手コートの奥まで入ればよい
+  const pts=[];for(const z of [-4.6,4.6]){pts.push([-9.15*m,0,z]);pts.push([9*m,0,z]);pts.push([0,2.7,z])}pts.push([9*m,2.2,0]);const srv=[-10.3*m,.9,0];pts.push(srv);
+  const lk=new T.Vector3();let found=false,d=8;
+  for(;d<60&&!found;d+=.25)for(let x=-4;x<=2;x+=.25){lk.set(x*m,0,0);probe.position.copy(lk).addScaledVector(dir,d);probe.lookAt(lk);probe.updateMatrixWorld();
+    if(pts.every(q=>{const v=new T.Vector3(...q).project(probe);return Math.abs(v.x)<.98&&v.y<.8&&v.y>(q===srv?-.9:-.76)})){found=true;break}}
+  if(!found)d=40;else d-=.25;
+  return fitCache[key]={pos:lk.clone().addScaledVector(dir,d),lk:lk.clone()};
 }
 function view(dt,st){
   const m=me?-1:1,b=ball.position,bX=b.x*m,bZ=b.z*m,tall=cam.aspect<.9;
@@ -818,7 +830,7 @@ function endMatch(w){
   S={name:'over'};clearUI();const win=w===me;
   $('menu').hidden=false;$('cpu').hidden=!!net.role;$('online').hidden=true;$('again').hidden=false;
   $('menu').querySelector('h1').textContent=win?'勝利！':'負け…';
-  $('msg').textContent=`${score[0]} - ${score[1]}`+(!net.role&&win&&level<4?`　次はレベル${level+2}に挑戦！`:'');
+  $('msg').textContent=`${score[0]} - ${score[1]}`+(!net.role&&win&&level<LEVELS.length-1?`　次はレベル${level+2}に挑戦！`:'');
 }
 $('again').onclick=()=>startMatch();
 document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{try{net.peer&&net.peer.destroy()}catch(e){}net.peer=null;level=+b.dataset.level;me=0;ctl=['me','cpu'];startMatch()});
@@ -877,13 +889,13 @@ const hoops={};
 for(const d of [-1,1]){
   flat(5.8,4.9,'#c2603a',d*11.1,.015,0);line(5.8,.08,d*11.1,-2.45);line(5.8,.08,d*11.1,2.45);line(.08,4.9,d*8.2,0);arc(d*8.2,0,1.8,0,Math.PI*2);
   arc(hoopX(d),0,6.75,d>0?Math.PI*.5:-Math.PI*.5,d>0?Math.PI*1.5:Math.PI*.5);
-  mesh(new T.BoxGeometry(.25,3.2,.25),mat('#30354f'),scene,d*14.6,1.6,0);
-  mesh(new T.BoxGeometry(1.7,.18,.18),mat('#30354f'),scene,d*13.8,3.2,0);
+  const pole=mesh(new T.BoxGeometry(.25,3.2,.25),mat('#30354f'),scene,d*14.6,1.6,0);
+  const arm=mesh(new T.BoxGeometry(1.7,.18,.18),mat('#30354f'),scene,d*13.8,3.2,0);
   const board=mesh(new T.BoxGeometry(.08,1.05,1.8),new T.MeshLambertMaterial({color:'#dff4ff',transparent:true,opacity:.55}),scene,d*12.95,3.5,0);
-  mesh(new T.BoxGeometry(.1,.45,.6),new T.MeshBasicMaterial({color:'#ff5a3c',wireframe:true}),scene,d*12.9,3.3,0);
+  const mark=mesh(new T.BoxGeometry(.1,.45,.6),new T.MeshBasicMaterial({color:'#ff5a3c',wireframe:true}),scene,d*12.9,3.3,0);
   const rim=mesh(new T.TorusGeometry(.25,.03,8,24),mat('#ff6a1f'),scene,hoopX(d),RIM,0);rim.rotation.x=Math.PI/2;
   const net=mesh(new T.CylinderGeometry(.25,.16,.42,12,3,true),new T.MeshBasicMaterial({color:'#fff',wireframe:true}),scene,hoopX(d),RIM-.22,0);
-  hoops[d]={rim,net,board,shake:0};
+  hoops[d]={rim,net,board,shake:0,parts:[rim,net,board,pole,arm,mark]};
 }
 // 客席（段と椅子）
 {const seats=[],step=mat('#39406b');
@@ -970,6 +982,7 @@ const HOME=[[2,0],[4,-4],[4,4],[7,-5.5],[7,2.5]];
 const teams=[0,1].map(t=>HOME.map((_,i)=>makePlayer(t,i)));
 const all=[...teams[0],...teams[1]];
 for(const p of all){Object.assign(p,{vx:0,vz:0,face:p.team?Math.PI:0,cool:0,stun:0,burst:0,bx:0,bz:0,dunk:null,cut:0})}
+for(const p of all){const o=mesh(new T.RingGeometry(.4,.52,24),new T.MeshBasicMaterial({color:p.team?'#1f6bff':'#ff4a00',side:T.DoubleSide,transparent:true,opacity:.85}),p.sh,0,0,.01)}
 const ring=mesh(new T.RingGeometry(.55,.68,32),new T.MeshBasicMaterial({color:'#ff3b3b',side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.visible=false;
 const aura=[0,1].map(()=>{const a=mesh(new T.RingGeometry(.55,.95,28),new T.MeshBasicMaterial({color:'#ff7a00',transparent:true,opacity:.8,side:T.DoubleSide}));a.rotation.x=-Math.PI/2;a.visible=false;return a});
 const cones=[0,1].map(t=>{const c=mesh(new T.ConeGeometry(.17,.32,4),new T.MeshBasicMaterial({color:t?'#59d8ff':'#fff200'}));c.rotation.x=Math.PI;c.visible=false;return c});
@@ -1082,19 +1095,27 @@ function targetPose(p){
   if(p.jt>=0)return sample(CLIPS[p.kind],p.jt);
   const has=B.state==='held'&&B.p===p,def=B.team!==p.team&&B.state!=='loose';
   const br=Math.sin(clock*2.6+p.i*1.7+p.team*2)*.04;
-  if(p.moving){const g=p.gait,a=Math.sin(g),b=Math.cos(g),fast=Math.min(1,Math.hypot(p.vx,p.vz)/6);
-    const run=P(.25+fast*.2,a*.18,-.25, .2-a*.9*fast,.15,1.4, .2+a*.9*fast,.15,1.4, .25+a*.8,.05,.45+Math.max(0,b)*1.3, .25-a*.8,.05,.45+Math.max(0,-b)*1.3);
-    if(has){const o=B.hand?6:3;run[o]=.65+Math.sin(B.dr)*.25;run[o+2]=.7+Math.sin(B.dr)*.35;run[o+1]=.3}
-    if(def&&p.guarding)return GUARD.map((v,j)=>j===9||j===12?v+(j===9?a:-a)*.2:j===10||j===13?v+Math.abs(b)*.18:v);
-    return run}
-  if(has){const q=DRIB.slice(),o=B.hand?6:3,f=B.hand?3:6;q[f]=.8;q[f+1]=.65;q[f+2]=1.0;q[o]=.6+Math.sin(B.dr)*.22;q[o+1]=.3;q[o+2]=.6+Math.sin(B.dr)*.4;return q}
-  if(def&&p.guarding)return GUARD.map((v,j)=>j===0?v+br:v);
-  return (def?GUARD:READY).map((v,j)=>j===16?v:v+(j===0?br:j===11||j===14?br*2:0));
+  const v=Math.hypot(p.vx,p.vz),w=Math.max(0,Math.min(1,(v-.35)/1.1));
+  let q=(has?DRIB:def?GUARD:READY).map((x,j)=>j===16||has?x:x+(j===0?br:j===11||j===14?br*2:0));
+  if(w>0){
+    const fw=Math.cos(p.face)*p.vx-Math.sin(p.face)*p.vz,sd=Math.sin(p.face)*p.vx+Math.cos(p.face)*p.vz;
+    const k=Math.abs(fw)/(Math.abs(fw)+Math.abs(sd)+1e-6),a=Math.sin(p.gait),b=Math.cos(p.gait),fast=Math.min(1,v/6);
+    const hip=.42+fast*.45,knee=.7+fast*1.0,arm=.4+fast*.55,up=Math.max(0,b),dn=Math.max(0,-b);
+    const straight=fw>=0
+      ?P(.1+fast*.28,a*.14,-.12-fast*.14, .15-a*arm,.12,1.55, .15+a*arm,.12,1.55, .18+a*hip,.04,.25+up*knee, .18-a*hip,.04,.25+dn*knee)
+      :P(.24,a*.06,-.26, .45-a*.25,.45,1.15, .45+a*.25,.45,1.15, .3+a*.42,.14,.7+up*.6, .3-a*.42,.14,.7+dn*.6);
+    const side=P(.4,0,-.3, .8,.72,.8, .8,.72,.8, .6,.28+a*.22,1.05+up*.35, .6,.28+b*.22,1.05+dn*.35);
+    q=q.map((x,j)=>j===16?x:x+((side[j]+(straight[j]-side[j])*k)-x)*w);
+  }
+  if(has){const o=B.hand?6:3,f=B.hand?3:6,push=Math.cos(B.dr*Math.PI*2);
+    q[o]=.55+(1-push)*.16;q[o+1]=.28;q[o+2]=.42+Math.max(0,push)*.5;   // 突く手は球に合わせて上下
+    q[f]=.75;q[f+1]=.6;q[f+2]=1.15}                                    // 逆の手は相手を防ぐ
+  return q;
 }
 function animate(p,dt){
   if(p.act){p.act.t+=dt;if(p.act.t>p.act.dur)p.act=null}
   const to=targetPose(p);
-  const rate=p.act&&p.act.name==='swing'?40:p.jt>=0||p.act?22:13,k=Math.min(1,dt*rate);
+  const rate=p.act&&p.act.name==='swing'?40:p.jt>=0||p.act?22:p.loco?30:13,k=Math.min(1,dt*rate);
   if(!p.cur)p.cur=to.slice();
   for(let j=0;j<16;j++)p.cur[j]+=(to[j]-p.cur[j])*k;
   const [lean,tw,nk,a1,o1,e1,a2,o2,e2,h1,s1,k1,h2,s2,k2,pitch]=p.cur;
@@ -1139,8 +1160,9 @@ const airU=p=>p.jt<0?-1:(p.jt-p.prep)/p.air;
 const jumpY=p=>{const u=airU(p);return u>0&&u<1?4*u*(1-u)*p.H:0};
 const APEX=p=>p.prep+p.air/2;
 const shooting=p=>p.jt>=0&&(p.kind==='shot'||p.kind==='dunk'); // リバウンドの跳躍とは区別する
-const JUMP={shot:[.14,.56,.75],dunk:[.14,.68,1.15],jblock:[.12,.56,.85]};
-function jump(p,kind){if(p.jt>=0||p.down>0||p.stun>0)return false;const [prep,air,H]=JUMP[kind];Object.assign(p,{jt:0,prep,air,H,kind,act:null});beep(330,.08,.03);return true}
+const DUNK=4;
+const JUMP={shot:[.14,.66,.75],dunk:[.14,.68,1.15],jblock:[.12,.56,.85]};
+function jump(p,kind){if(p.jt>=0||p.down>0||p.stun>0)return false;const [prep,air,H]=JUMP[kind];Object.assign(p,{jt:0,prep,air,H,kind,act:null,pressed:false});beep(330,.08,.03);return true}
 const palm=(p,h=1)=>{p.root.updateMatrixWorld(true);return p.arms[h][2].localToWorld(new T.Vector3(.08,-.13,0))};
 function act(p,name){if(p.down<=0&&p.stun<=0)p.act={name,t:0,dur:CLIPS[name].at(-1)[0]}}
 
@@ -1152,18 +1174,19 @@ const stick=[{x:0,z:0},{x:0,z:0}];
 function buttons(t){
   if(mode!=='play'||!human(t))return ['',[]];
   const p=sel[t];
-  const boost={l:G[t].on?'ぶっとばOFF':'ぶっとば',s:'ゲージ使用',id:'boost',on:G[t].on},push={l:'押す',s:'やりすぎ注意',id:'push'};
+  const boost={l:G[t].on?'ぶっとばOFF':'ぶっとば',s:'ゲージ使用',id:'boost',on:G[t].on};
   if(B.state==='held'&&B.team===t){
-    if(shooting(p))return ['rel',[{l:p.kind==='dunk'?'叩き込む':'リリース',s:'一番高い所で',id:'release'}]];
-    return ['off',[{l:'シュート',s:'跳ぶ',id:'shoot'},{l:'パス',s:'倒した方向へ',id:'pass'},...(toHoop(p)<4.8?[{l:'ダンク',s:'跳んで叩く',id:'dunk'}]:[]),{l:'クロス',s:'切り返す',id:'cross'},{l:'フェイク',s:'打つふり',id:'fake'},{l:'スクリーン',s:'味方を呼ぶ',id:'screen'},push,boost]];
+    if(shooting(p))return ['rel',[{l:p.kind==='dunk'?'叩き込む':'今だ！',s:'輪が黄色で',id:'release',big:1},boost]];
+    const front=p.x*dirX(t)>0,near_=toHoop(p)<DUNK;
+    return [front?(near_?'dunk':'off'):'back',[...(front?[{l:near_?'ダンク':'シュート',s:near_?'跳んで叩く':toHoop(p)>8.2?'遠すぎる':toHoop(p)>6.75?'3点':'2点',id:'shoot',big:1}]:[]),{l:'パス',s:'倒した方向へ',id:'pass',big:1},boost]];
   }
-  if(B.state==='loose'||B.state==='shot')return ['loose',[{l:'リバウンド',s:'落ちる瞬間',id:'rebound'},push,{l:'切替',s:'近い選手',id:'switch'},boost]];
-  if(B.team!==t)return ['def',[{l:'ブロック',s:'打つ瞬間に',id:'block'},{l:'カット',s:'球が低い時',id:'steal'},push,{l:'切替',s:'選手を変える',id:'switch'},boost]];
+  if(B.state==='loose'||B.state==='shot')return ['loose',[{l:'リバウンド',s:'落ちる瞬間',id:'rebound',big:1},boost]];
+  if(B.team!==t){const sh=B.p&&shooting(B.p);return ['def',[{l:sh?'ブロック！':'奪う',s:sh?'今押せ！':'押すだけ',id:'steal',big:1},boost]]}
   return ['wait',[boost]];
 }
-const HINT={off:'ゆっくり→急加速や、切り返しで相手の足を崩せ！',rel:'輪が黄色になったら押せ！',def:'相手とゴールの間に入れ！',loose:'落ちる瞬間にリバウンド！',wait:'',"":''};
+const HINT={back:'前へ運ぼう',dunk:'ゴール下！ ダンクだ',off:'ゆっくり → 一気に倒すと抜ける',rel:'輪が黄色になったら押せ！',def:'手を離すと自動で守る。近づいたら「奪う」',loose:'黄色い輪の所でリバウンド！',wait:'',"":''};
 function refresh(){
-  for(const t of [0,1]){const [key,list]=buttons(t),k=key+list.map(a=>a.l+(a.on?1:0)).join();
+  for(const t of [0,1]){const [key,list]=buttons(t),k=key+list.map(a=>a.l+a.s+(a.on?1:0)).join();
     if(k!==ui[t].key){ui[t].key=k;ui[t].acts=list;if(!(ui[t].hold>clock)||key==='rel')ui[t].hint=HINT[key]??'';dirty=true}
     else if(ui[t].hold&&ui[t].hold<=clock){ui[t].hold=0;ui[t].hint=HINT[key]??'';dirty=true}}
 }
@@ -1172,47 +1195,54 @@ function refresh(){
 function command(t,id){
   if(mode!=='play')return;if(id==='boost')return toggleBoost(t);const p=sel[t];if(!p||p.down>0||p.stun>0)return;
   const has=B.state==='held'&&B.p===p;
-  if(id==='shoot'&&has)startShot(p,false);
-  else if(id==='dunk'&&has&&toHoop(p)<4.8)startShot(p,true);
+  if(id==='shoot'&&has&&p.jt<0&&p.x*dirX(t)>0)startShot(p,toHoop(p)<DUNK);
   else if(id==='push'&&p.jt<0&&p.cool<=0)push(p);
   else if(id==='release'&&has&&shooting(p))release(p);
   else if(id==='pass'&&has&&p.jt<0)passBall(p,pickTarget(p,stick[t]));
-  else if(id==='cross'&&has&&p.jt<0&&p.cool<=0)crossover(p);
-  else if(id==='fake'&&has&&p.jt<0&&p.cool<=0){act(p,'fake');p.cool=.7;p.faked=clock;beep(420,.08);
-    for(const q of foes(p))if(!human(q.team)&&dist(p,q)<2.2&&Math.random()<L().fooled)after(.15,()=>jump(q,'jblock'))}
-
-  else if(id==='screen'&&has)callScreen(p);
   else if(id==='block'&&p.jt<0)jump(p,'jblock');
-  else if(id==='steal'&&p.jt<0&&p.cool<=0)steal(p);
+  else if(id==='steal'&&p.jt<0){if(B.p&&shooting(B.p)&&B.p.team!==t)guardBlock(p,true);else if(p.cool<=0)steal(p)}
   else if(id==='rebound'&&p.jt<0)rebound(p);
-  else if(id==='switch'){const list=teams[t].filter(q=>q.down<=0).sort((a,b)=>dist(a,ball.position)-dist(b,ball.position));sel[t]=list.find(q=>q!==p)&&p===list[0]?list[1]:list[0];dirty=true}
+}
+// ボールを持つ人／持っている人をマークする人を自動で操作
+function autoSel(t){
+  const up=teams[t].filter(q=>q.down<=0&&q.stun<=0);if(!up.length)return;
+  const cur=sel[t];let q=cur,at=null;
+  if(B.state==='held'){if(B.team===t)q=B.p;else at=B.p}
+  else if(B.state==='pass'){if(B.last===t)q=B.target;else at=B.target}
+  else at=B.state==='shot'?{x:hoopX(dirX(B.shot.team))-dirX(B.shot.team)*1.4,z:0}:ball.position;
+  if(at&&(cur.jt<0||cur.team!==t)){const n=near(up,at);
+    // ころころ替わらないように、はっきり近い時だけ
+    if(cur.down>0||cur.stun>.4||dist(cur,at)>dist(n,at)+1&&clock-(cur.since||0)>.5)q=n}
+  if(q!==cur){q.since=clock;sel[t]=q;dirty=true}
 }
 function give(p){
-  B.state='held';B.p=p;B.last=p.team;B.shot=null;B.v.set(0,0,0);B.hand=1;B.swap=0;p.dive=null;
+  B.state='held';B.p=p;B.last=p.team;B.shot=null;B.v.set(0,0,0);B.dr=0;B.hand=1;B.swap=0;p.dive=null;
   if(B.team!==p.team){B.team=p.team;shotClock=24;for(const q of all)q.cut=0}
   sel[p.team]=p;B.aiT=.35+(human(p.team)?0:.15);
 }
 function startShot(p,dunk){
   const d=dirX(p.team),dh=toHoop(p);
   if(!jump(p,dunk?'dunk':'shot'))return;
-  if(!dunk&&dh<3.6){const t=APEX(p);p.dunk={vx:(hoopX(d)-d*1-p.x)/t*.7,vz:-p.z/t*.5,t}} // レイアップは踏み込む
+  if(!dunk&&dh<DUNK){const t=APEX(p);p.dunk={vx:(hoopX(d)-d*1-p.x)/t*.7,vz:-p.z/t*.5,t}} // レイアップは踏み込む
   p.face=Math.atan2(p.z,hoopX(d)-p.x);
   if(dunk){const t=APEX(p),gx=hoopX(d)-d*.55,gz=p.z*.15;p.dunk={vx:(gx-p.x)/t,vz:(gz-p.z)/t,t}}
   const R=L();
-  for(const q of foes(p))if(!human(q.team)&&dist(p,q)<(dunk?2.6:1.9)&&Math.random()<R.block)
+  for(const q of foes(p))if((!human(q.team)||sel[q.team]!==q)&&dist(p,q)<(dunk?2.6:1.9)&&Math.random()<skill(q.team).block)
     after(Math.max(.02,APEX(p)-(.12+.28)+gauss(R.err*1.2)+Math.max(0,R.react-.4)),()=>jump(q,'jblock'));
+  const o=1-p.team;
+  if(human(o))after(Math.max(.02,APEX(p)-.42),()=>{const q=sel[o];if(B.p===p&&p.jt>=0&&q.jt<0&&q.down<=0&&q.stun<=0&&dist(q,p)<2.4&&Math.random()<.25)guardBlock(q,false)});
   if(!human(p.team))after(Math.max(.1,APEX(p)+gauss(R.err*.7)),()=>{if(B.state==='held'&&B.p===p&&p.jt>=0)release(p)});
-  else if(dunk)after(APEX(p)+.17,()=>{if(B.state==='held'&&B.p===p&&p.jt>=0)release(p)}); // 押さなくても叩き込む
+  else after(APEX(p)+(dunk?.18:.16),()=>{if(B.state==='held'&&B.p===p&&p.jt>=0)release(p)}); // 2回目を押さなくても打つ
 }
 function release(p){
   const u=Math.abs(airU(p)-.5),dunk=p.kind==='dunk',d=dirX(p.team),dh=toHoop(p);
-  const q=u<.11?2:u<.25?1:0;
+  const q=u<.17?2:u<.3?1:0;
   // ブロック判定
-  const bl=foes(p).filter(o=>o.jt>=0&&o.kind==='jblock'&&dist(o,p)<(dunk?1.8:1.5)+(boosted(o)?.5:0)&&Math.abs(airU(o)-.5)<(boosted(o)?.45:.34));
+  const bl=foes(p).filter(o=>o.jt>=0&&o.kind==='jblock'&&dist(o,p)<(dunk?1.8:1.5)+(boosted(o)?.5:0)&&Math.abs(airU(o)-.5)<(boosted(o)?.48:o.pressed?.42:.3));
   const best=bl.sort((a,b)=>Math.abs(airU(a)-.5)-Math.abs(airU(b)-.5))[0];
   if(best){
     const bu=Math.abs(airU(best)-.5),perfect=bu<.12;
-    if(!(q===2&&!perfect)){   // ドンピシャのシュートは、完璧なブロックでしか止まらない
+    if(!(q===2&&!perfect)||best.pressed&&Math.random()<.55){   // ドンピシャのシュートは、完璧なブロックでしか止まらない
       p.dunk=null;act(best,'slam');
       loose(best.team,(Math.random()-.3)*5*-d,2.5,(Math.random()-.5)*7);beep(200,.2,.1,'sawtooth');
       if(perfect){slow=.35;blow(p,1);boom(ball.position,true);tell(best.team,'完璧なブロック！')}else{boom(ball.position,false);tell(best.team,'ブロック！')}
@@ -1229,9 +1259,9 @@ function release(p){
     return;
   }
   const three=dh>6.75,open=openness(p);
-  let c=dh<3.6?[.55,.9,.99][q]:!three?[.2,.72,.98][q]:[.1,.45,.93][q];
-  if(dh>9)c*=q===2?.75:.4;if(dh>12)c*=.4;               // 遠すぎると入りにくい
-  if(open<1.3&&q<2)c*=.6;
+  // 距離で決まる：〜7.5mが打てる範囲。それより遠いとほとんど入らない
+  let c=dh<DUNK?[.55,.9,.98][q]:!three?[.25,.7,.95][q]:dh<7.6?[.1,.42,.82][q]:dh<8.6?[.03,.15,.35][q]:dh<10?[0,.04,.1][q]:.01;
+  if(open<1.3)c*=q===2?.75:.5;
   tell(p.team,q===2?'ジャストリリース！':q===1?'いい感じ':'タイミングがずれた');
   act(p,'release');shoot(p,Math.random()<c,three?3:2);
 }
@@ -1247,7 +1277,7 @@ function rebound(p){
   if(B.state!=='loose')return;
   const at=landing(2.8),d=Math.hypot(at.x-p.x,at.z-p.z),ap=APEX(p);
   // 落ちてくる瞬間に跳べば、球に向かって体を投げ出す
-  if(at.t<ap+.25&&at.t>ap-.3&&d<(boosted(p)?3.2:2.5))p.dive={x:at.x,z:at.z,vx:(at.x-p.x)/ap,vz:(at.z-p.z)/ap};
+  if(at.t<ap+.4&&at.t>ap-.35&&d<(boosted(p)?4:3.3))p.dive={x:at.x,z:at.z,vx:(at.x-p.x)/ap,vz:(at.z-p.z)/ap};
 }
 // こぼれ球が指定の高さまで落ちてくる場所と時間
 function landing(h){const y=ball.position.y,v=B.v.y,disc=v*v+22*(y-h),t=disc>0?Math.max(0,(v+Math.sqrt(disc))/11):0;
@@ -1298,20 +1328,50 @@ function crossover(p){
   for(const q of foes(p))if(dist(p,q)<1.9){
     const against=-(q.vx*p.bx+q.vz*p.bz)/k,reach=q.act&&q.act.name==='steal';
     let c=(human(q.team)?.06:L().fooled*.4)+Math.max(0,against)*.14+(reach?.5:0)+(boosted(p)?.2:0);
+    if(human(q.team)){if(Math.random()<.15)q.stun=Math.max(q.stun,.15);continue}   // あなたの選手は足を崩されない
     if(Math.random()<c){ankle(p,q,reach||against>2.5||boosted(p));break}
   }
 }
+// 相手に向かって倒す・急に向きを変える → 自動で切り返して抜きにいく
+function autoDrive(p,s,dt){
+  const m=Math.hypot(s.x,s.z);p.was=p.was||{x:0,z:0};
+  if(m<.6){p.was={x:0,z:0};return}
+  const x=s.x/m,z=s.z/m,turn=Math.hypot(p.was.x,p.was.z)>0&&x*p.was.x+z*p.was.z<.55;
+  p.was.x+=(x-p.was.x)*Math.min(1,dt*5);p.was.z+=(z-p.was.z)*Math.min(1,dt*5);
+  if(p.cool>0||p.jt>=0)return;
+  const q=near(foes(p),p);if(!q)return;
+  const r=dist(p,q),ahead=((q.x-p.x)*x+(q.z-p.z)*z)/(r||1);
+  if(!(r<2.3&&(turn||r<1.6&&ahead>.75)))return;
+  let bx=x,bz=z;
+  if(ahead>.5){const side=Math.sign(x*(q.z-p.z)-z*(q.x-p.x))||1;bx=x*.55+z*side*.85;bz=z*.55-x*side*.85}   // 正面なら横へかわす
+  const k=Math.hypot(bx,bz),sp=boosted(p)?10.5:9;p.burst=.27;p.bx=bx/k*sp;p.bz=bz/k*sp;p.cool=1.1;p.was={x,z};
+  act(p,'cross');B.hand^=1;B.swap=.26;beep(300,.07);
+  const against=-(q.vx*p.bx+q.vz*p.bz)/sp,reach=q.act&&q.act.name==='steal';
+  if(Math.random()<(human(q.team)?.08:L().fooled*.55)+Math.max(0,against)*.14+(turn?.12:0)+(reach?.5:0)+(boosted(p)?.2:0))ankle(p,q,reach||boosted(p)||turn&&Math.random()<.4);
+  else q.stun=Math.max(q.stun,.18);   // 一瞬置き去りにする
+}
+// シュートに合わせて相手へ跳びつく
+function guardBlock(p,pressed){
+  const h=B.p;if(!h||!jump(p,'jblock'))return;p.pressed=pressed;
+  const r=dist(p,h),ap=APEX(p);
+  if(r<(pressed?4.2:2.6)){const m=Math.max(0,r-.9)/(r||1)/ap;p.dive={vx:(h.x-p.x)*m,vz:(h.z-p.z)*m}}
+}
 function steal(p){
-  act(p,'steal');p.cool=1;
-  const d=dist(p,ball.position),bo=boosted(p);
-  if(B.state==='pass'&&d<(bo?2.4:1.7)&&ball.position.y<2.5){beep(700,.1);give(p);tell(p.team,'カット！');return}
+  const hum=human(p.team)&&sel[p.team]===p,bo=boosted(p);
+  act(p,'steal');p.cool=hum?1:1.1;
+  if(B.state==='pass'&&B.last!==p.team&&dist(p,ball.position)<(hum?3.2:1.7)*(bo?1.25:1)&&ball.position.y<2.7){beep(700,.1);give(p);act(p,'steal');tell(p.team,'カット！');return}
   const h=B.p;
-  if(B.state==='held'&&h&&h.team!==p.team&&dist(p,h)<(bo?2:1.5)&&h.jt<0){
-    const low=ball.position.y<.65;
-    if(Math.random()<(h.burst>0?0:low?(human(p.team)?(bo?.95:.75):.45):bo?.3:.08)){beep(700,.1);act(h,'cross');loose(p.team,(p.x-h.x)*3,2,(p.z-h.z)*3);tell(p.team,'奪った！');return}
-    p.foul=(p.foul||0)+(bo?.4:.8);if(p.foul>2.4)return foul(p,'手を出しすぎ');   // 空振りを重ねると反則
+  if(B.state==='held'&&h&&h.team!==p.team&&h.jt<0){
+    const r=dist(p,h);
+    if(r<(hum?4:1.5)*(bo?1.2:1)){
+      p.burst=.13;p.bx=(h.x-p.x)/(r||1)*Math.max(0,r-.8)/.13;p.bz=(h.z-p.z)/(r||1)*Math.max(0,r-.8)/.13;   // 一歩踏み込んで手を出す
+      const low=ball.position.y<.65;
+      let c=hum?((low?.34:.13)+(bo?.2:0))*[1,.93,.85,.78,.7][level]:(low?.3:.06)+(bo?.1:0);
+      if(h.burst>0)c*=.4;                       // 切り返しの最中は取りにくい
+      if(Math.random()<c){beep(700,.1);give(p);act(p,'steal');h.stun=.55;h.act=null;tell(p.team,'ナイスカット！');tell(h.team,'取られた！');return}
+      p.foul=(p.foul||0)+(hum?(bo?.3:.45):.65);if(p.foul>2.4)return foul(p,'手を出しすぎ');   // 空振りを重ねると反則
+    }
   }
-  p.cool=1.2;
 }
 function callScreen(p){
   const m=teams[p.team].filter(q=>q!==p&&q.down<=0).sort((a,b)=>dist(a,p)-dist(b,p))[0],g=near(foes(p),p);
@@ -1336,55 +1396,76 @@ function inbound(t){
 
 /* ---- CPU と味方の動き ---- */
 const SPOTS=[[5.6,0],[7.4,-5],[7.4,5],[11.6,-6.6],[10.4,3]];
+const TM={steal:.1,block:.25,err:.14,react:.42};   // 自分の味方の腕前
+const skill=t=>human(t)?TM:L();
 function think(p,dt){
-  const t=p.team,d=dirX(t),has=B.state==='held'&&B.p===p;
-  p.guarding=false;let sp=5.4*(human(t)?1:L().spd);
+  const t=p.team,d=dirX(t),has=B.state==='held'&&B.p===p,ai=!human(t)||sel[t]!==p,R=skill(t);
+  p.guarding=false;const sp=5.8*(human(t)?1:L().spd);
   if(mode!=='play')return move(p,p.tx,p.tz,sp,dt);
-  if(B.state==='loose'||B.state==='rim'){const order=teams[t].slice().sort((a,b)=>dist(a,ball.position)-dist(b,ball.position)).indexOf(p);
+  if(B.state==='loose'){const order=teams[t].slice().sort((a,b)=>dist(a,ball.position)-dist(b,ball.position)).indexOf(p);
     if(order<2){const k=.35;move(p,ball.position.x+B.v.x*k,ball.position.z+B.v.z*k,sp*1.05,dt);
-      if(!human(t)&&B.state==='loose'){const at=landing(2.8);
-        if(p.jt<0&&B.v.y<0&&dist(p,at)<2.2&&at.t<.34+L().err&&Math.random()<dt*(3+level*1.5))rebound(p);
-        else if(p.cool<=0&&(p.foul||0)<1&&dist(p,near(foes(p),p)||p)<1.1&&Math.random()<dt*(.5+level*.2))push(p)}
+      if(ai){const at=landing(2.8);
+        if(p.jt<0&&B.v.y<0&&dist(p,at)<2.2&&at.t<.34+R.err&&Math.random()<dt*(human(t)?4:3+level*1.5))rebound(p);
+        else if(!human(t)&&p.cool<=0&&(p.foul||0)<1&&dist(p,near(foes(p),p)||p)<1.1&&Math.random()<dt*(.5+level*.2))push(p)}
       return}}
+  if(B.state==='shot'){   // シュート中：攻めは飛び込み、守りは相手を背中で抑える
+    const ds=dirX(B.shot.team),hx=hoopX(ds);
+    if(B.shot.team===t){const n=teams[t].slice().sort((a,b)=>Math.abs(hx-a.x)-Math.abs(hx-b.x)).indexOf(p);return n<3?move(p,hx-ds*1.7,(n-1)*2,sp,dt):move(p,hx-ds*8,p.z*.8,sp*.8,dt)}
+    const m=teams[1-t][p.i],a=Math.atan2(-m.z,hx-m.x),far=Math.abs(hx-m.x)>8;
+    return move(p,far?hx-ds*3:m.x+Math.cos(a)*.8,far?p.z*.4:m.z+Math.sin(a)*.8,sp,dt)}
   if(B.team===t){
-    if(has)return attack(p,dt,sp);
-    if(B.state==='pass'&&B.target===p)return move(p,B.to.x,B.to.z,sp,dt);
-    if(p.screen){p.screen.t-=dt;const g=p.screen.g,h=B.p||p;const a=Math.atan2(g.z-h.z,g.x-h.x)+1.3;
+    if(has)return ai?attack(p,dt,sp):move(p,p.x,p.z,sp,dt);
+    if(B.state==='pass'&&B.target===p)return move(p,B.to.x,B.to.z,sp*1.05,dt);
+    const h=B.p||B.target;
+    if(p.screen){p.screen.t-=dt;const g=p.screen.g,a=Math.atan2(g.z-h.z,g.x-h.x)+1.3;
       if(dist(p,g)<.95){act(p,'screen');if(dist(g,p)<.8&&g.stun<=0&&Math.random()<dt*4)g.stun=.8}
-      if(p.screen.t<=0){p.screen=null;p.cut=1.4}else return move(p,g.x+Math.cos(a)*.7,g.z+Math.sin(a)*.7,sp*1.15,dt)}
-    if(p.cut>0){p.cut-=dt;return move(p,hoopX(d)-d*1.3,p.z*.25,sp*1.1,dt)}   // ゴールへ走り込む
-    if(Math.random()<dt*.05&&openness(p)<1.8)p.cut=1.2;                      // バックドアカット
-    const others=teams[t].filter(q=>q!==B.p),[x,z]=SPOTS[(others.indexOf(p)+1)%5];
-    return move(p,d*x+Math.sin(clock*.7+p.i*2)*.6,z+Math.cos(clock*.6+p.i)*.6,sp*.85,dt);
+      if(p.screen.t<=0){p.screen=null;p.cut=1.4;p.cutZ=(Math.random()-.5)*2}else return move(p,g.x+Math.cos(a)*.7,g.z+Math.sin(a)*.7,sp*1.15,dt)}
+    if(p.cut>0){p.cut-=dt;return move(p,hoopX(d)-d*1.2,p.cutZ||0,sp*1.12,dt)}   // ゴールへ走り込む
+    const others=teams[t].filter(q=>q!==h);
+    // 持ち主がぴったり付かれていたら、壁になりに行く
+    if(B.p&&openness(h)<1.7&&(h.x*d)>2&&clock>(B.nextScreen||0)&&near(others,h)===p){const g=near(foes(h),h);if(g){B.nextScreen=clock+5;p.screen={t:2.4,g}}}
+    p.plan=(p.plan||0)-dt;
+    if(p.plan<=0||p.planT!==t){p.plan=1.8+Math.random()*1.4;p.planT=t;
+      const [x,z]=SPOTS[others.indexOf(p)%4+1],bx=d*x;let best=-99;
+      for(let n=0;n<7;n++){const c={x:bx+(n?(Math.random()-.5)*2.5:0),z:Math.max(-6.8,Math.min(6.8,z+(n?(Math.random()-.5)*2.5:0)))};
+        const sc=Math.min(3.5,...foes(p).map(q=>dist(q,c)))+Math.min(3,...others.filter(q=>q!==p).map(q=>dist(q,c)))*.6-Math.hypot(c.x-bx,c.z-z)*.25;
+        if(sc>best){best=sc;p.gx=c.x;p.gz=c.z}}
+      // 密着されたら裏を取る
+      if(openness(p)<1.5&&h.x*d>0&&Math.random()<.2&&!others.some(q=>q.cut>0)){p.cut=1.1;p.cutZ=(Math.random()-.5)*3}}
+    return move(p,p.gx,p.gz,sp*(Math.hypot(p.gx-p.x,p.gz-p.z)>4?.95:.6),dt);
   }
-  // 守備：マンツーマン
+  // 守備：マンツーマン＋抜かれたらカバー
   const mark=B.state==='pass'&&teams[1-t][p.i]===B.target?B.target:teams[1-t][p.i],hx=hoopX(-d);
-  const on=B.p===mark,gap=on?.95:1.7,a=Math.atan2(-mark.z,hx-mark.x);
+  const h=B.p,on=!!h&&h===mark,gap=on?1:1.5,a=Math.atan2(-mark.z,hx-mark.x);
   let gx=mark.x+Math.cos(a)*gap,gz=mark.z+Math.sin(a)*gap;
-  const h=B.p;
-  if(h&&!on&&Math.hypot(h.x-hx,h.z)<4&&near(teams[t].filter(q=>q!==teams[t][h.i]&&q.down<=0),h)===p){gx=(h.x+hx)/2;gz=h.z/2} // ゴール下はヘルプ
+  if(h&&!on){
+    gx+=(h.x-gx)*.16;gz+=(h.z-gz)*.16;            // 球の方へ少し寄る
+    const hm=teams[t][h.i],hd=Math.hypot(h.x-hx,h.z),beaten=hm.down>0||hm.stun>0||Math.hypot(hm.x-hx,hm.z)>hd+.5;
+    if(beaten&&hd<8){const c={x:h.x+(hx-h.x)*.35,z:h.z*.65};
+      if(near(teams[t].filter(q=>q!==hm&&q.down<=0&&q.stun<=0),c)===p){gx=c.x;gz=c.z}}
+  }
   p.guarding=dist(p,mark)<2.5;
-  move(p,gx,gz,sp*(human(t)?.93:1),dt);
-  if(!human(t)&&on&&h&&p.cool<=0&&p.jt<0&&dist(p,h)<1.3){
-    if((p.foul||0)<1.5&&Math.random()<dt*L().steal*(ball.position.y<.65?3:.3))steal(p);
-    else if((p.foul||0)<.8&&Math.random()<dt*L().steal*.5)push(p)}
+  move(p,gx,gz,sp*(dist(p,{x:gx,z:gz})>2?1.05:.95),dt);
+  if(ai&&h&&h.team!==t&&p.cool<=0&&p.jt<0&&dist(p,h)<1.35){
+    if((p.foul||0)<(human(t)?.7:1.5)&&Math.random()<dt*R.steal*(ball.position.y<.65?2.4:.3))steal(p);
+    else if(!human(t)&&on&&(p.foul||0)<.8&&Math.random()<dt*L().steal*.5)push(p)}
 }
 function attack(p,dt,sp){
   if(p.jt>=0)return;
   const d=dirX(p.team),dh=toHoop(p),open=openness(p);
   B.aiT-=dt;
-  if(B.aiT<=0){B.aiT=.3;
+  const vs=human(1-p.team);
+  if(B.aiT<=0){B.aiT=vs?.75:.55;
     if(dh<3.6&&Math.random()<.85)return startShot(p,Math.random()<.35+level*.1);
     if(shotClock<4)return startShot(p,false);
     if(dh<8&&open>1.5&&Math.random()<(dh>6.6?.28:.22)+(open>2.6?.2:0))return startShot(p,false);
     const to=pickTarget(p,{x:0,z:0});
     if(to&&(openness(to)>open+1.2&&Math.random()<.45||Math.random()<.06))return passBall(p,to);
-    if(open<1.5&&p.cool<=0&&Math.random()<.22)return crossover(p);
-    if(open<1.5&&p.cool<=0&&Math.random()<.08){act(p,'fake');p.cool=.8}
+    if(open<1.5&&p.cool<=0&&Math.random()<(vs?.09:.22))return crossover(p);
     const g=foes(p).filter(q=>(q.x-p.x)*d>0&&Math.abs(q.z-p.z)<1.2&&dist(p,q)<2.2)[0];
     B.lane=g?(g.z>p.z?-1:1)*2.2:0;
   }
-  move(p,hoopX(d)-d*1.6,p.z*.55+(B.lane||0),sp*.86,dt);
+  move(p,hoopX(d)-d*1.6,p.z*.55+(B.lane||0),sp*(vs?.8:.86),dt);
 }
 function move(p,x,z,sp,dt){
   const dx=x-p.x,dz=z-p.z,m=Math.hypot(dx,dz),k=m<.15?0:Math.min(1,m/.8)*sp/(m||1),a=Math.min(1,dt*9);
@@ -1408,17 +1489,20 @@ function updatePlayer(p,dt){
     else if(p.dunk&&p.jt>=0){if(p.jt<p.dunk.t){p.vx=p.dunk.vx;p.vz=p.dunk.vz}else{p.vx=p.vz=0}}
     else if(p.burst>0){p.vx=p.bx;p.vz=p.bz}
     else if(p.jt>=0){p.vx*=.9;p.vz*=.9}
-    else if(mine){const s=stick[t],m=Math.hypot(s.x,s.z);
-      // 緩急：止まる・ゆっくり → 一気に全開 で抜け出す
-      if(m<.55)p.slowT=(p.slowT||0)+dt;else{
-        if(B.p===p&&m>.9&&p.slowT>.25&&p.cool<=0){p.pace=.5;beep(500,.1,.05);
-          for(const q of foes(p))if(dist(p,q)<2&&Math.random()<(human(q.team)?.12:L().fooled*.55)+(boosted(p)?.2:0)){ankle(p,q,boosted(p));break}}
+    else if(mine&&!(B.p!==p&&Math.hypot(stick[t].x,stick[t].z)<.1)){const s=stick[t],m=Math.hypot(s.x,s.z);if(B.p===p)autoDrive(p,s,dt);
+      // 緩急：ゆっくり（少し倒す／Shift／止まる）→ 一気に全開 で抜き去る
+      const has=B.p===p;p.paceCool=(p.paceCool||0)-dt;
+      if(m<.6)p.slowT=(p.slowT||0)+dt;else{
+        if(has&&m>.85&&p.slowT>.25&&p.paceCool<=0){p.pace=.6;p.paceCool=1.2;beep(500,.12,.07);tell(p.team,'加速！');
+          const q=near(foes(p),p);
+          if(q&&dist(p,q)<2.6){if(Math.random()<(human(q.team)?.12:L().fooled*.6)+Math.min(.2,p.slowT*.15)+(boosted(p)?.2:0))ankle(p,q,boosted(p)||p.slowT>1&&Math.random()<.4);else q.stun=Math.max(q.stun,.35)}}
         p.slowT=0}
       p.pace=Math.max(0,(p.pace||0)-dt);
-      const sp=(B.p===p?5.6:6.3)*(m>1?1/m:1)*(boosted(p)?1.22:1)*(p.pace>0?1.45:1),a=Math.min(1,dt*(boosted(p)||p.pace>0?16:10));
-      p.vx+=(s.x*sp-p.vx)*a;p.vz+=(s.z*sp-p.vz)*a;p.guarding=B.team!==t&&m<.6;
-      // 何も倒していない時は、こぼれ球・パスを自分で迎えに行く
-      if(m<.1&&B.state==='pass'&&B.target===p)move(p,B.to.x,B.to.z,5.4,dt)}
+      const top=(has?5.4:B.team!==t?7:6.3)*(boosted(p)?1.22:1)*(p.pace>0?1.65:1);
+      const sp=m<.6?Math.min(1,2.6/(top*.6))*top:top*(m>1?1/m:1),a=Math.min(1,dt*(boosted(p)||p.pace>0?18:10));
+      p.vx+=(s.x*sp-p.vx)*a;p.vz+=(s.z*sp-p.vz)*a;p.guarding=B.team!==t&&m<.6}
+    else if(mine&&mode==='play'&&B.state==='held'&&B.team!==t){const h=B.p,hx=hoopX(-dirX(t)),m=Math.hypot(hx-h.x,h.z)||1;p.guarding=true;move(p,h.x+(hx-h.x)/m,h.z-h.z/m,7,dt);
+      if(p.cool<=0&&p.jt<0&&h.jt<0&&dist(p,h)<1.4&&Math.random()<dt*(ball.position.y<.65?.12:.02)){act(p,'steal');p.cool=1.5;if(Math.random()<.35){beep(700,.1);give(p);act(p,'steal');h.stun=.55;tell(p.team,'ナイスカット！')}}}
     else think(p,dt);
     p.x+=p.vx*dt;p.z+=p.vz*dt;
     p.x=Math.max(-13.7,Math.min(13.7,p.x));p.z=Math.max(-7.2,Math.min(7.2,p.z));
@@ -1426,12 +1510,12 @@ function updatePlayer(p,dt){
     if(p.jt<0)for(const q of all){if(q===p||q.down>0)continue;const dx=p.x-q.x,dz=p.z-q.z,m=Math.hypot(dx,dz),min=.75;
       if(m<min&&m>.01){const still=Math.hypot(p.vx,p.vz)<1?.25:.6,k=(min-m)*(q.team===p.team?.5:still)*(boosted(p)?.5:1)/m;p.x+=dx*k;p.z+=dz*k}}
   }
-  const v=Math.hypot(p.vx,p.vz);p.moving=v>.7&&p.jt<0?1:0;p.gait+=v*dt*2.6;
+  const v=Math.hypot(p.vx,p.vz);p.moving=v>.7&&p.jt<0?1:0;p.loco=v>.35&&p.jt<0;
+  if(p.loco)p.gait+=dt*(1+Math.min(v,7)*.2)*Math.PI*2*(Math.cos(p.face)*p.vx-Math.sin(p.face)*p.vz<-.3*v?-1:1);
   // 向き
   let want=p.face;
   if(p.jt<0&&p.down<=0&&!p.act){
-    if(B.team!==p.team&&B.p&&mode==='play')want=Math.atan2(-(ball.position.z-p.z),ball.position.x-p.x);
-    else if(v>1)want=Math.atan2(-p.vz,p.vx);
+    if(v>(B.team!==p.team&&B.p&&mode==='play'?3.4:1.2))want=Math.atan2(-p.vz,p.vx);   // 走る時は進む向き、細かい動きは球を見る
     else want=Math.atan2(-(ball.position.z-p.z),ball.position.x-p.x);
     if(B.p===p&&v<1)want=Math.atan2(p.z,hoopX(dirX(p.team))-p.x);
   }
@@ -1441,19 +1525,32 @@ function updatePlayer(p,dt){
   p.root.position.set(p.x,p.down>0?p.y:jumpY(p),p.z);p.root.rotation.y=p.face;
   p.sh.position.set(p.x,.03,p.z);
 }
+function dribble(p,dt){
+  const v=Math.hypot(p.vx,p.vz),q=near(foes(p),p),close=!!q&&dist(p,q)<1.9;
+  // 相手がボール側にいたら、体の逆側へ持ち替える
+  if(close&&B.swap<=0){const side=Math.sin(p.face)*(q.x-p.x)+Math.cos(p.face)*(q.z-p.z);
+    if(side*(B.hand?1:-1)>.45){B.guardT=(B.guardT||0)+dt;if(B.guardT>.5){B.hand^=1;B.swap=.26;B.guardT=0}}else B.guardT=0}
+  const burst=p.pace>0,hold=!burst&&v<3&&human(p.team);   // 溜めは高くゆっくり、加速は低く速く
+  B.dr=(B.dr+dt*(burst?3.1:hold?1.35:v>3?2.2:close?2.5:1.8))%1;
+  const k=Math.abs(2*B.dr-1);let lift=k*(2-k),top=burst?.6:hold?1.08:close?.68:v>3?.98:.9,f=burst?.95:v>3?.78:close?.18:.42,sd=(close?.5:.42)*(B.hand?1:-1);
+  if(B.swap>0){B.swap-=dt;const m=Math.max(0,B.swap)/.26;sd*=1-2*m;lift=Math.abs(m*2-1);top=.6;f=.48}
+  const c=Math.cos(p.face),n=Math.sin(p.face),h=palm(p,B.hand);
+  let x=p.x+c*f+n*sd,z=p.z-n*f+c*sd;
+  if(B.swap<=0&&lift>.45){const g=(lift-.45)/.55*.85;x+=(h.x-x)*g;z+=(h.z-z)*g;top=Math.max(.5,Math.min(top,h.y-.1))}
+  ball.position.set(x,.15+(top-.15)*lift,z);ball.rotation.z-=dt*(4+v);
+  if(lift<.2&&!B.thud){B.thud=1;beep(115,.05,.035,'sine')}else if(lift>.6)B.thud=0;
+}
 function ballStep(dt){
   const s=B.state,pos=ball.position;
   if(s==='held'){
     const p=B.p;
     if(p.down>0||p.stun>.5){loose(p.team,p.vx+(Math.random()-.5)*3,2,p.vz+(Math.random()-.5)*3);return}
-    if(p.jt>=0||p.act&&(p.act.name==='fake')){const a=palm(p,1),b=palm(p,0);pos.lerp(p.kind==='dunk'&&p.jt>=0?a:a.lerp(b,.3),Math.min(1,dt*30))}
-    else{B.dr+=dt*(p.moving?10:7.5);const h=palm(p,B.hand);let ph=Math.abs(Math.sin(B.dr*.5+.8));
-      if(B.swap>0){B.swap-=dt;h.lerp(palm(p,B.hand^1),Math.max(0,B.swap)/.24);ph=Math.abs(B.swap/.24*2-1)} // 体の前を低く切り返す
-      pos.set(h.x,.15+(Math.max(.75,h.y-.1)-.15)*ph,h.z);if(ph<.12&&!B.thud){B.thud=1;beep(120,.04,.025,'sine')}else if(ph>.5)B.thud=0}
+    if(p.jt>=0){const a=palm(p,1),b=palm(p,0);pos.lerp(p.kind==='dunk'&&p.jt>=0?a:a.lerp(b,.3),Math.min(1,dt*30))}
+    else dribble(p,dt);
   }else if(s==='pass'){
     B.t+=dt;const k=Math.min(1,B.t/B.dur);pos.lerpVectors(B.from,B.to,k);pos.y+=4*B.h*k*(1-k);
     for(const q of all){if(q.team===B.last||q.down>0||q.stun>0||B.checked.has(q)||k<.2||k>.9||dist(q,pos)>.75)continue;B.checked.add(q);
-      if(!human(q.team)&&Math.random()<L().steal*.6){act(q,'steal');give(q);tell(1-q.team,'パスをカットされた！');return}}
+      if(Math.random()<(human(q.team)&&sel[q.team]===q?.3:skill(q.team).steal*.6)){act(q,'steal');give(q);tell(1-q.team,'パスをカットされた！');return}}
     const to=B.target;
     if(k>=1){if(to.down<=0&&dist(to,pos)<1.5){give(to);beep(240,.06)}else loose(B.last,(B.to.x-B.from.x)/B.dur*.4,1,(B.to.z-B.from.z)/B.dur*.4)}
   }else if(s==='shot'){
@@ -1480,8 +1577,7 @@ function tick(dt){
     if(g.on&&mode==='play'){g.v-=dt*17;if(g.v<=0){g.v=0;g.on=false;g.rest=4}}else if(g.rest>0)g.rest-=dt;else g.v=Math.min(100,g.v+dt*7);
     if(!human(t)&&mode==='play'){const h=B.p,hot=h&&toHoop(h)<7;if(!g.on&&g.v>60&&hot&&Math.random()<dt*(.1+level*.12))g.on=true;else if(g.on&&!hot&&Math.random()<dt)g.on=false,g.rest=2.5}}
   if(mode==='play'&&B.state==='held'){shotClock-=dt;if(shotClock<=0){mode='dead';const t=B.team;tell(0,'24秒オーバー');tell(1,'24秒オーバー');beep(150,.4);after(.8,()=>inbound(1-t))}}
-  if(mode==='play'){for(const t of [0,1])if(B.team!==t&&sel[t].down>0){sel[t]=near(teams[t].filter(q=>q.down<=0),ball.position)||sel[t]}
-    if(B.state==='loose')for(const t of [0,1]){const n=near(teams[t].filter(q=>q.down<=0),ball.position);if(n&&Math.hypot(stick[t].x,stick[t].z)<.2)sel[t]=n}}
+  if(mode==='play'){autoSel(0);autoSel(1)}
   for(const p of all)updatePlayer(p,dt);
   ballStep(dt);
   bsh.position.set(ball.position.x,.04,ball.position.z);
@@ -1499,7 +1595,7 @@ function hud(){
 /* ---- カメラ：横向きは真横から、縦向きは自分の後ろから ---- */
 const camPos=new T.Vector3(0,9,17),look=new T.Vector3(0,1,0);
 const portrait=()=>cam.aspect<.85;
-let wide=matchMedia('(pointer:fine)').matches;
+let wide=false;   // 「視点」でコート全体に切り替え
 $('camBtn').onclick=()=>{wide=!wide;$('camBtn').blur()};
 const probe=new T.PerspectiveCamera(),fitCache={};
 function fit(){
@@ -1510,15 +1606,52 @@ function fit(){
     if(pts.every(q=>{const v=new T.Vector3(...q).project(probe);return Math.abs(v.x)<.97&&v.y<.72&&v.y>-.82}))break}
   return fitCache[key]={pos:lk.clone().addScaledVector(dir,d),lk};
 }
+// 注目する場所：ボールを持つ人（パスは受け手）
+function focus(){
+  if(net.role==='guest'){const f=net.snap&&net.snap.f;return f?{x:f[0],z:f[1]}:ball.position}
+  if(B.state==='held')return B.p;
+  if(B.state==='pass')return B.target;
+  if(B.state==='shot'){const d=dirX(B.shot.team);return{x:hoopX(d)-d*4,z:ball.position.z*.4}}
+  return ball.position;
+}
+const eye=new T.Vector3(0,0,0);
+const mine_=mesh(new T.RingGeometry(.62,.86,32),new T.MeshBasicMaterial({color:'#fff200',side:T.DoubleSide}));mine_.rotation.x=-Math.PI/2;
+// 追いかける相手：持っている間は操作している選手、こぼれ球とシュート中は球
+function camTarget(t){
+  if(B.state==='held'||B.state==='pass'){const p=sel[t],def=B.team!==t;return{x:p.x,z:def?(p.z+ball.position.z)/2:p.z,bx:ball.position.x,bz:ball.position.z,def}}
+  const f=focus();return{x:f.x,z:f.z,bx:f.x,bz:f.z};
+}
 function view(dt){
-  const b=ball.position,bx=Math.max(-10.5,Math.min(10.5,b.x));
-  let want,lk;
-  if(portrait()){const d=dirX(me);want=new T.Vector3(bx-d*11,8.5,b.z*.3);lk=new T.Vector3(bx+d*2,.6,b.z*.4)}
-  else{want=new T.Vector3(bx*.9,7.6,14.2);lk=new T.Vector3(bx,.9,b.z*.3)}
-  if(wide&&!portrait()){const f=fit();want=f.pos;lk=f.lk}
-  camPos.lerp(want,Math.min(1,dt*3));look.lerp(lk,Math.min(1,dt*4.5));cam.position.copy(camPos);
+  const d=dirX(me),g=net.role==='guest'?(net.snap&&net.snap.f?{x:net.snap.f[0],z:net.snap.f[1],bx:net.snap.f[2],bz:net.snap.f[3],def:!!net.snap.f[4]}:{x:0,z:0,bx:0,bz:0}):camTarget(me),tall=portrait();
+  // 選手の背中側。球が後ろにある時は、球も映るまで下がる
+  const fx=d*Math.max(-13,Math.min(11.5,Math.min(d*g.x,d*g.bx+.5,d*g.x))),fz=Math.max(-6.5,Math.min(6.5,g.z*.75+g.bz*.25));
+  eye.x+=(fx-eye.x)*Math.min(1,dt*5);eye.z+=(fz-eye.z)*Math.min(1,dt*5);
+  if(wide){
+    if(tall){camPos.set(eye.x-d*11,11,0);look.set(eye.x+d*1.5,0,0)}else{const a=fit();camPos.lerp(a.pos,Math.min(1,dt*5));look.lerp(a.lk,Math.min(1,dt*5))}
+  }else{
+    const back=(tall?6:5.4)+(g.def?1.6:0);let cx=eye.x-d*back,h=(tall?4.6:3.4)+(g.def?1.6:0);const over=-16.2-d*cx;if(over>0){cx+=d*over;h+=over*.6}
+    camPos.set(cx,h,eye.z);look.set(eye.x+d*3.4,.9,eye.z)}
+  cam.position.copy(camPos);
   if(shake>.01){cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake;shake*=Math.pow(.02,dt)}
   cam.lookAt(look);
+  for(const k of [-1,1]){const show=cam.position.x*k<11.5;hoops[k].parts.forEach(o=>o.visible=show)}   // 手前のゴールは隠す
+  for(const p of all)p.root.visible=p.sh.visible=wide||d*(p.root.position.x-cam.position.x)>2.4;        // カメラの目の前の選手は隠す
+  // 自分の操作キャラだけを大きく示す
+  const c=cones[me];cones[1-me].visible=false;mine_.visible=c.visible;
+  if(c.visible){mine_.position.set(c.position.x,.045,c.position.z);mine_.scale.setScalar(1+Math.sin(performance.now()/160)*.08);c.scale.setScalar(1.1)}
+  minimap();
+}
+// 右上の地図：上が攻める方向
+function minimap(){
+  const cv=$('map');cv.hidden=$('score').hidden;if(cv.hidden)return;
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,d=dirX(me),X=z=>W/2+z*d*(W-10)/15,Y=x=>H/2-x*d*(H-10)/28;
+  g.clearRect(0,0,W,H);g.fillStyle='#000b';g.fillRect(0,0,W,H);g.strokeStyle='#fff9';g.lineWidth=2;g.strokeRect(5,5,W-10,H-10);
+  g.beginPath();g.moveTo(5,H/2);g.lineTo(W-5,H/2);g.stroke();
+  for(const x of [-12.4,12.4]){g.strokeStyle=x*d>0?'#fff200':'#888';g.beginPath();g.arc(W/2,Y(x),6,0,7);g.stroke()}
+  const dot=(x,z,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(X(z),Y(x),r,0,7);g.fill()};
+  all.forEach(p=>dot(p.root.position.x,p.root.position.z,6,p.team?'#4a90ff':'#ff6a1f'));
+  if(mine_.visible){g.strokeStyle='#fff200';g.lineWidth=4;g.beginPath();g.arc(X(mine_.position.z),Y(mine_.position.x),9,0,7);g.stroke()}
+  dot(ball.position.x,ball.position.z,3.5,'#fff');
 }
 function effects(dt){
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;p.v.y-=12*dt;p.o.position.addScaledVector(p.v,dt);if(p.life<=0){scene.remove(p.o);parts.splice(i,1)}}
@@ -1530,7 +1663,8 @@ let keys={},pad={x:0,y:0};
 function inputDir(){
   let x=pad.x+((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowLeft||keys.KeyA)?1:0),y=pad.y+((keys.ArrowDown||keys.KeyS)?1:0)-((keys.ArrowUp||keys.KeyW)?1:0);
   const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}
-  const d=dirX(me);return portrait()?{x:-y*d,z:x*d}:{x,z:y};
+  if(keys.ShiftLeft||keys.ShiftRight){x*=.45;y*=.45}   // Shift を押している間はゆっくり
+  const d=dirX(me);return portrait()||!wide?{x:-y*d,z:x*d}:{x,z:y};
 }
 {const s=$('stick'),k=$('knob');let id=null;
   const set=e=>{const r=s.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width*.36),y=(e.clientY-r.top-r.height/2)/(r.height*.36);const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}pad={x,y};k.style.transform=`translate(${x*38}px,${y*38}px)`};
@@ -1538,13 +1672,13 @@ function inputDir(){
   s.onpointerdown=e=>{e.preventDefault();id=e.pointerId;s.setPointerCapture(id);set(e)};s.onpointermove=e=>{if(e.pointerId===id)set(e)};s.onpointerup=s.onpointercancel=end}
 let shown=[];
 const doPress=i=>{const a=shown[i];if(!a)return;if(net.role==='guest')net.send({press:a.id});else command(me,a.id)};
-const KEYS={Space:['shoot','release','block','rebound'],KeyJ:['shoot','release','block','rebound'],KeyK:['pass','steal'],KeyL:['cross','switch'],KeyI:['dunk'],KeyU:['fake'],KeyO:['screen'],KeyH:['push'],KeyG:['boost'],ShiftLeft:['boost']};
+const KEYS={Space:['shoot','release','steal','rebound'],KeyJ:['shoot','release','steal','rebound'],KeyK:['pass','steal'],KeyH:['push'],KeyG:['boost']};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(/Arrow|Space/.test(e.code))e.preventDefault();keys[e.code]=1;if(e.repeat||!$('menu').hidden)return;
   const i=shown.findIndex(a=>(KEYS[e.code]||[]).includes(a.id));if(i>=0)doPress(i)});
 addEventListener('keyup',e=>keys[e.code]=0);
 function render(u,sc,sh){
   shown=u.acts;$('hint').textContent=u.hint;const box=$('act');box.className='pad bb';box.innerHTML='';
-  u.acts.forEach((a,i)=>{const b=document.createElement('button');b.className=a.id==='boost'?'boost'+(a.on?' sel':''):'b'+(i%4+1);b.innerHTML=a.l+`<small>${a.s}</small>`;b.onpointerdown=e=>{e.preventDefault();doPress(i)};box.appendChild(b)});
+  u.acts.forEach((a,i)=>{const b=document.createElement('button');b.className=a.id==='boost'?'boost'+(a.on?' sel':''):'b'+(i%4+1)+(a.big?' big':'');b.innerHTML=a.l+`<small>${a.s}</small>`;b.onpointerdown=e=>{e.preventDefault();doPress(i)};box.appendChild(b)});
   drawScore(sc,sh);
 }
 let lastSc='';
@@ -1559,7 +1693,7 @@ function snapshot(){
   return{p:all.map(p=>[R2(p.root.position.x),R2(p.root.position.y),R2(p.root.position.z),R2(p.root.rotation.y),R2(p.body.position.y),...nodes(p).flatMap(n=>[R2(n.rotation.x),R2(n.rotation.y),R2(n.rotation.z)])]),
     b:ball.position.toArray().map(R2),u:{acts:ui[1].acts,hint:ui[1].hint},sc:score,sh:Math.ceil(shotClock),ev:events.splice(0),
     g:G[1].v,a:aura[1].visible||aura[0].visible?aura.map(a=>a.visible?[R2(a.position.x),R2(a.position.z)]:0):0,c:cones.map(c=>c.visible?c.position.toArray().map(R2):0),r:ring.visible&&ring.userData.t===1?[R2(ring.position.x),R2(ring.position.z),R2(ring.scale.x),ring.material.color.getHex()]:0,
-    h:Object.values(hoops).map(h=>R2(h.rim.position.y)),menu:$('menu').hidden?0:[$('menu').querySelector('h1').textContent,$('msg').textContent]};
+    h:Object.values(hoops).map(h=>R2(h.rim.position.y)),f:(f=>[R2(f.x),R2(f.z),R2(f.bx),R2(f.bz),f.def?1:0])(camTarget(1)),menu:$('menu').hidden?0:[$('menu').querySelector('h1').textContent,$('msg').textContent]};
 }
 function applySnap(dt){
   const s=net.snap;if(!s)return;const k=Math.min(1,dt*18),ang=(a,b)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
@@ -1621,7 +1755,7 @@ function step(real){
     applySnap(real);view(real);effects(real);return}
   const v=inputDir();if(human(me))Object.assign(stick[me],v);
   let scale=1;if(slow>0){slow-=real;scale=.4}
-  tick(real*scale);view(real);effects(real*scale);
+  tick(real*scale*.85);view(real);effects(real*scale);
   if(dirty){dirty=false;render(ui[me],score,Math.ceil(shotClock))}else if(mode!=='idle')drawScore(score,Math.ceil(shotClock));
   drawGauge(G[me].v);
   if(net.role==='host'&&(net.acc+=real)>.05){net.acc=0;net.send(snapshot())}
@@ -1638,8 +1772,9 @@ if(basket){
   document.getElementById('home').hidden=true;
   document.getElementById('move').hidden=true;
   const m=document.getElementById('menu');m.querySelector('h1').textContent='ぶっとばバスケ！';
-  m.querySelector('details').outerHTML='<details><summary>遊び方</summary><p><b>移動</b>：左下のスティック（PCは矢印かWASD）<br><b>シュート</b>：押して跳び、輪が黄色の時（一番高い所）にもう一度。遠いほど入りにくい<br><b>ダンク</b>：ゴール近くで出る<br><b>緩急</b>：止まる→一気に全開で抜く。<b>クロス</b>は相手の動きの逆へ<br><b>カット</b>：ドリブルが低い瞬間や、パスの近くで<br><b>押す</b>：体で押し合う。連打・後ろから・跳んでいる相手はファール<br><b>リバウンド</b>：球が落ちる瞬間に押す<br><b>ぶっとば</b>：ゲージを使って速さ・守備力アップ。時間で回復<br>先に15点。PC：J/スペース=シュート・ブロック・リバウンド、K=パス・カット、L=クロス・切替、I=ダンク、U=フェイク、O=スクリーン、H=押す、G=ぶっとば</p></details>';
+  m.querySelector('details').outerHTML='<details><summary>遊び方</summary><p><b>移動</b>：左下のスティック（PCは矢印かWASD）<br><b>緩急</b>：スティックを少し倒してゆっくり→一気に倒すと加速（PCは Shift+WASD でゆっくり→Shiftを離す、または一度止まって押し直す）<br><b>抜く</b>：相手に向かって倒すか、急に向きを変えると自動で切り返す<br><b>シュート</b>：押すと跳ぶ。輪が黄色の時にもう一度押すと入りやすい。ゴール近くはダンク。遠すぎると入らない<br><b>守備</b>：球に一番近い選手を操作。手を離すと自動で相手の前に入る。ボタンは<b>奪う</b>だけで、相手がシュートする時は<b>ブロック</b>になる<br><b>リバウンド</b>：黄色い輪の所で押す<br><b>ぶっとば</b>：速さと守備力アップ。時間で回復<br><b>地図</b>（右上）：上が攻める方向、黄色の丸が自分<br>先に15点。PC：スペース=シュート・奪う・ブロック・リバウンド、K=パス、G=ぶっとば</p></details>';
   document.getElementById('stick').hidden=false;
+  document.querySelectorAll('[data-level]').forEach(b=>{if(+b.dataset.level>4)b.remove()});   // バスケは5段階
 }
 const s=document.createElement('script');s.textContent=document.getElementById(basket?'g-basket':'g-volley').textContent;document.body.appendChild(s)})();
 </script>
